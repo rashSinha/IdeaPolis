@@ -1,5 +1,5 @@
-if(process.env.NODE_ENV === 'production') {
-  module.exports = {mongoURI: 'mongodb://rashmil:rash@ds119800.mlab.com:19800/vidjot-prod'}
+if (process.env.NODE_ENV === 'production') {
+  module.exports = { mongoURI: process.env.MONGO_URI || 'mongodb://localhost/vidjot-prod' };
 } else {
-  module.exports = {mongoURI: 'mongodb://localhost/vidjot-dev'}
+  module.exports = { mongoURI: process.env.MONGO_URI || 'mongodb://localhost/vidjot-dev' };
 }
