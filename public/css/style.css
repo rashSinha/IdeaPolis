@@ -2,3 +2,63 @@
   width:130px;
   margin:auto;
 }
+
+/* AI feature styles */
+.ai-panel {
+  background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+  border: 1px solid #d0d7ff;
+}
+
+.ai-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.btn-ai {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+.btn-ai:hover, .btn-ai:focus {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+}
+
+.btn-ai:disabled {
+  opacity: 0.65;
+}
+
+.btn-ai-outline {
+  background: transparent;
+  color: #6366f1;
+  border: 1px solid #6366f1;
+  font-weight: 500;
+}
+
+.btn-ai-outline:hover, .btn-ai-outline:focus {
+  background: #6366f1;
+  color: #fff;
+}
+
+.btn-ai-outline:disabled {
+  opacity: 0.65;
+}
+
+.generated-idea-card {
+  border: 1px solid #d0d7ff;
+  transition: box-shadow 0.15s ease;
+}
+
+.generated-idea-card:hover {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+}

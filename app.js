@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
 const exphbs = require('express-handlebars');
@@ -7,12 +9,37 @@ const session = require('express-session');
 const bodyParser = require('body-parser');
 const passport = require('passport');
 const mongoose = require('mongoose');
+const helmet = require('helmet');
 
 const app = express();
 
-//Load routes
+// Security headers
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'code.jquery.com',
+        'cdnjs.cloudflare.com',
+        'maxcdn.bootstrapcdn.com',
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'maxcdn.bootstrapcdn.com',
+      ],
+      imgSrc: ["'self'", 'data:'],
+      connectSrc: ["'self'"],
+    },
+  },
+}));
+
+// Load routes
 const ideas = require('./routes/ideas');
 const users = require('./routes/users');
+const ai = require('./routes/ai');
 
 // Passport Config
 require('./config/passport')(passport);
@@ -20,24 +47,23 @@ require('./config/passport')(passport);
 // DB Config
 const db = require('./config/database');
 
-// Map global promise - get rid of warning
-mongoose.Promise = global.Promise;
 // Connect to mongoose
-mongoose.connect(db.mongoURI)
+mongoose.Promise = global.Promise;
+mongoose.connect(db.mongoURI, { useNewUrlParser: true, useUnifiedTopology: true })
   .then(() => console.log('MongoDB Connected...'))
-  .catch(err => console.log(err));
+  .catch(err => console.error('MongoDB connection error:', err));
 
 // Handlebars Middleware
 app.engine('handlebars', exphbs({
-  defaultLayout: 'main'
+  defaultLayout: 'main',
 }));
 app.set('view engine', 'handlebars');
 
 // Body Parser middleware
-app.use(bodyParser.urlencoded({ extended: false }))
-app.use(bodyParser.json())
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json());
 
-// Statif Folder
+// Static Folder
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Method Override middleware
@@ -45,9 +71,9 @@ app.use(methodOverride('_method'));
 
 // Express Session middleware
 app.use(session({
-  secret: 'secret',
-  resave: true,
-  saveUninitialized: true
+  secret: process.env.SESSION_SECRET || 'fallback_dev_secret_change_in_production',
+  resave: false,
+  saveUninitialized: false,
 }));
 
 // Passport middleware
@@ -68,10 +94,7 @@ app.use(function(req, res, next) {
 
 // Index Route
 app.get('/', (req, res) => {
-  const title = 'Welcome';
-  res.render('index', {
-    title: title
-  });
+  res.render('index', { title: 'Welcome' });
 });
 
 // About Route
@@ -82,9 +105,9 @@ app.get('/about', (req, res) => {
 // Use routes
 app.use('/ideas', ideas);
 app.use('/users', users);
+app.use('/ai', ai);
 
 const port = process.env.PORT || 5000;
-
 app.listen(port, () => {
-  console.log(`Server started on port ${port} `);
+  console.log(`Server started on port ${port}`);
 });
